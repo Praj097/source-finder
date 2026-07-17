@@ -6,71 +6,73 @@
 <title>Source Finder</title>
 <style>
   :root{
-    --bg:#0d1210;
-    --panel:#141b18;
-    --line:#26332e;
-    --text:#d8e4de;
-    --dim:#7c8f86;
-    --accent:#5ec9a0;
-    --accent-dim:#2f4a3e;
-    --mono: 'IBM Plex Mono', 'SF Mono', Consolas, monospace;
+    --bg:#f4f6f9;
+    --surface:#ffffff;
+    --border:#e1e5eb;
+    --text:#1a2233;
+    --dim:#6b7280;
+    --accent:#2f5fed;
+    --accent-dim:#e8edfd;
+    --danger:#d64545;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --mono: 'SF Mono', 'IBM Plex Mono', Consolas, monospace;
   }
   *{box-sizing:border-box;}
   body{
     margin:0;
     background:var(--bg);
     color:var(--text);
-    font-family:var(--mono);
+    font-family:var(--sans);
     font-size:14px;
     line-height:1.5;
   }
-  .wrap{max-width:920px;margin:0 auto;padding:32px 20px 80px;}
-  .brand{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:28px;border-bottom:1px solid var(--line);padding-bottom:16px;}
-  .brand h1{font-size:15px;letter-spacing:.14em;text-transform:uppercase;margin:0;color:var(--text);font-weight:600;}
-  .brand .tag{color:var(--dim);font-size:12px;}
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:20px;margin-bottom:20px;}
-  .panel h2{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 14px;font-weight:600;}
-  label{display:block;font-size:11px;color:var(--dim);margin-bottom:4px;letter-spacing:.03em;}
+  .wrap{max-width:960px;margin:0 auto;padding:40px 24px 80px;}
+  .brand{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;}
+  .brand h1{font-size:20px;margin:0;color:var(--text);font-weight:700;letter-spacing:-.01em;}
+  .brand .tag{color:var(--dim);font-size:13px;}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:22px 24px;margin-bottom:20px;box-shadow:0 1px 2px rgba(16,24,40,.04);}
+  .panel h2{font-size:13px;color:var(--text);margin:0 0 16px;font-weight:600;padding-bottom:10px;border-bottom:1px solid var(--border);}
+  label{display:block;font-size:12px;color:var(--dim);margin-bottom:5px;font-weight:500;}
   input[type=text],input[type=date]{
-    width:100%;background:#0a0f0d;border:1px solid var(--line);color:var(--text);
-    padding:9px 10px;border-radius:3px;font-family:var(--mono);font-size:13px;
+    width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);
+    padding:9px 11px;border-radius:6px;font-family:var(--sans);font-size:13px;
   }
-  input:focus{outline:none;border-color:var(--accent);}
+  input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim);}
   .row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
   .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
   .field{margin-bottom:14px;}
   button{
-    font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
-    background:var(--accent);color:#06110c;border:none;padding:10px 18px;border-radius:3px;
+    font-family:var(--sans);font-size:13px;
+    background:var(--accent);color:#fff;border:none;padding:10px 18px;border-radius:6px;
     cursor:pointer;font-weight:600;
   }
-  button:hover{background:#7fe0b8;}
-  button.ghost{background:transparent;color:var(--dim);border:1px solid var(--line);}
-  button.ghost:hover{color:var(--text);border-color:var(--dim);}
-  button.small{padding:5px 10px;font-size:11px;}
+  button:hover{background:#2049c9;}
+  button.ghost{background:transparent;color:var(--text);border:1px solid var(--border);}
+  button.ghost:hover{border-color:var(--dim);background:var(--bg);}
+  button.small{padding:6px 12px;font-size:12px;}
   .actions{display:flex;gap:10px;margin-top:6px;}
   .results{margin-top:8px;}
-  .result-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);}
+  .result-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);}
   .result-row:last-child{border-bottom:none;}
-  .result-row a{color:var(--text);text-decoration:none;font-size:13px;}
-  .result-row a:hover{color:var(--accent);}
-  .result-row .src-name{color:var(--accent);font-size:10px;text-transform:uppercase;letter-spacing:.08em;display:block;margin-bottom:2px;}
-  .empty{color:var(--dim);font-size:12px;padding:12px 0;}
+  .result-row a{color:var(--dim);text-decoration:none;font-size:12px;font-family:var(--mono);}
+  .result-row a:hover .src-name{color:var(--accent);}
+  .result-row .src-name{color:var(--text);font-size:13px;font-family:var(--sans);font-weight:600;display:block;margin-bottom:3px;}
+  .empty{color:var(--dim);font-size:13px;padding:12px 0;}
   .src-table{width:100%;border-collapse:collapse;}
-  .src-table td{padding:8px 4px;border-bottom:1px solid var(--line);font-size:12px;vertical-align:top;}
-  .src-table td.name{color:var(--accent);width:150px;}
-  .src-table td.tmpl{color:var(--dim);word-break:break-all;}
+  .src-table td{padding:10px 6px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:top;}
+  .src-table td.name{color:var(--text);font-weight:600;width:170px;}
+  .src-table td.tmpl{color:var(--dim);word-break:break-all;font-family:var(--mono);font-size:12px;}
   .src-table td.del{width:36px;text-align:right;}
-  .del-btn{background:none;border:none;color:var(--dim);cursor:pointer;font-size:14px;padding:0;}
-  .del-btn:hover{color:#e0665c;}
-  .add-source{display:grid;grid-template-columns:1fr 2fr auto;gap:10px;margin-top:12px;}
+  .del-btn{background:none;border:none;color:var(--dim);cursor:pointer;font-size:15px;padding:0;}
+  .del-btn:hover{color:var(--danger);}
+  .add-source{display:grid;grid-template-columns:1fr 2fr auto;gap:10px;margin-top:14px;}
   .history{display:flex;flex-wrap:wrap;gap:8px;}
-  .chip{background:var(--accent-dim);color:var(--accent);border-radius:3px;padding:5px 6px 5px 10px;font-size:11px;cursor:pointer;border:1px solid transparent;display:inline-flex;align-items:center;gap:6px;}
+  .chip{background:var(--accent-dim);color:var(--accent);border-radius:20px;padding:6px 8px 6px 12px;font-size:12px;cursor:pointer;border:1px solid transparent;display:inline-flex;align-items:center;gap:6px;font-weight:500;}
   .chip:hover{border-color:var(--accent);}
-  .chip-del{background:none;border:none;color:var(--accent);opacity:.6;cursor:pointer;font-size:12px;padding:0;line-height:1;}
-  .chip-del:hover{opacity:1;color:#e0665c;}
-  .hint{color:var(--dim);font-size:11px;margin-top:10px;line-height:1.6;}
-  code{background:#0a0f0d;padding:1px 5px;border-radius:2px;color:var(--accent);}
+  .chip-del{background:none;border:none;color:var(--accent);opacity:.6;cursor:pointer;font-size:13px;padding:0;line-height:1;}
+  .chip-del:hover{opacity:1;color:var(--danger);}
+  .hint{color:var(--dim);font-size:12px;margin-top:14px;line-height:1.7;}
+  code{background:var(--bg);padding:2px 6px;border-radius:4px;color:var(--accent);font-family:var(--mono);font-size:11px;}
 </style>
 </head>
 <body>
@@ -78,7 +80,7 @@
 
   <div class="brand">
     <h1>Source Finder</h1>
-    <span class="tag">local // private markets sourcing</span>
+    <span class="tag">Private markets sourcing</span>
   </div>
 
   <div class="panel">
@@ -131,8 +133,11 @@
       is quoted as an exact phrase if multi-word, comma-separated keywords are OR'd together in parens,
       e.g. <code>"Ugar Sugar Works" ("funding round" OR AUM)</code>),
       <code>{COMPANY}</code> (company only, URL-encoded), <code>{TBS}</code> (Google date-range param,
-      blank if no dates set), <code>{EDGAR}</code> (full SEC EDGAR full-text search URL, same boolean
-      query as {Q}, dates included if set).
+      blank if no dates set), <code>{BTBS}</code> (Bing date-range param — undocumented Bing URL format,
+      best-effort, may break if Bing changes it), <code>{EDGAR}</code> (full SEC EDGAR full-text search
+      URL, same boolean query as {Q}, dates included if set), <code>{QSITES}</code> ({Q} plus a
+      <code>site:</code> OR-group built automatically from the domains of every source below except
+      general search engines — lets you run one Google search scoped to just your added sources).
       Everything here is stored in this browser's local storage — edits persist across sessions on this machine.
     </div>
   </div>
@@ -142,21 +147,37 @@
 <script>
 const DEFAULT_SOURCES = [
   ["Google Web", "https://www.google.com/search?q={Q}{TBS}"],
+  ["Google (My Sources Only)", "https://www.google.com/search?q={QSITES}{TBS}"],
   ["Google News", "https://www.google.com/search?q={Q}&tbm=nws{TBS}"],
   ["SEC EDGAR Full-Text", "{EDGAR}"],
   ["LinkedIn Company", "https://www.linkedin.com/search/results/companies/?keywords={COMPANY}"],
   ["PR Newswire", "https://www.prnewswire.com/search/news/?keyword={Q}"],
   ["Business Wire", "https://www.businesswire.com/portal/site/home/search/?searchType=all&searchTerm={COMPANY}"],
-  ["Bing Web", "https://www.bing.com/search?q={Q}"],
+  ["Bing Web", "https://www.bing.com/search?q={Q}{BTBS}"],
   ["IR Page Guess", "https://www.google.com/search?q={COMPANY}+investor+relations+OR+%22press+release%22"]
 ];
+
+function migrateSources(list){
+  const merged = list.map(([name, tmpl]) =>
+    tmpl === "https://www.bing.com/search?q={Q}" ? [name, "https://www.bing.com/search?q={Q}{BTBS}"] : [name, tmpl]
+  );
+  if(!merged.some(([name]) => name === "Google (My Sources Only)")){
+    const googleIdx = merged.findIndex(([name]) => name === "Google Web");
+    merged.splice(googleIdx === -1 ? merged.length : googleIdx + 1, 0,
+      ["Google (My Sources Only)", "https://www.google.com/search?q={QSITES}{TBS}"]);
+  }
+  return merged;
+}
 
 function loadSources(){
   try{
     const raw = localStorage.getItem('sf_sources');
     if(!raw) return DEFAULT_SOURCES.slice();
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) && parsed.length ? parsed : DEFAULT_SOURCES.slice();
+    if(!Array.isArray(parsed) || !parsed.length) return DEFAULT_SOURCES.slice();
+    const migrated = migrateSources(parsed);
+    saveSources(migrated);
+    return migrated;
   }catch(e){ return DEFAULT_SOURCES.slice(); }
 }
 function saveSources(list){ localStorage.setItem('sf_sources', JSON.stringify(list)); }
@@ -182,6 +203,31 @@ function buildBooleanQuery(company, keywordsRaw){
   if(!kwList.length) return companyTerm;
   const kwGroup = kwList.length > 1 ? `(${kwList.join(" OR ")})` : kwList[0];
   return `${companyTerm} ${kwGroup}`;
+}
+
+const GENERIC_SEARCH_HOSTS = new Set(["www.google.com", "google.com", "www.bing.com", "bing.com"]);
+
+function sourceDomains(sourceList){
+  const hosts = new Set();
+  sourceList.forEach(([, tmpl]) => {
+    const stripped = tmpl.replace(/\{[A-Z]+\}/g, "");
+    try{
+      const host = new URL(stripped).hostname.replace(/^www\./, "");
+      if(host && !GENERIC_SEARCH_HOSTS.has(host) && !GENERIC_SEARCH_HOSTS.has("www." + host)){
+        hosts.add(host);
+      }
+    }catch(e){ /* template isn't a standalone URL, e.g. {EDGAR} */ }
+  });
+  return [...hosts];
+}
+
+function bingSerial(dateStr){
+  const d = new Date(dateStr + "T00:00:00Z");
+  return Math.round((d.getTime() - Date.UTC(1899, 11, 30)) / 86400000);
+}
+
+function todayISO(){
+  return new Date().toISOString().slice(0, 10);
 }
 
 let sources = loadSources();
@@ -260,9 +306,18 @@ function generate(){
     encodeURIComponent(queryText) +
     ((sd || ed) ? `&dateRange=custom${sd ? `&startdt=${sd}` : ""}${ed ? `&enddt=${ed}` : ""}` : "");
 
+  const domains = sourceDomains(sources);
+  const siteGroup = domains.length ? `(${domains.map(h => `site:${h}`).join(" OR ")})` : "";
+  const QSITES = encodeURIComponent(siteGroup ? `${queryText} ${siteGroup}` : queryText);
+
+  const startSerial = bingSerial(sd || "2000-01-01");
+  const endSerial = bingSerial(ed || todayISO());
+  const BTBS = (sd || ed) ? `&filters=ex1%3a%22ez5_${startSerial}_${endSerial}%22` : "";
+
   lastLinks = sources.map(([name, tmpl]) => [
     name,
-    tmpl.replace("{Q}", Q).replace("{COMPANY}", COMPANY).replace("{TBS}", TBS).replace("{EDGAR}", EDGAR)
+    tmpl.replace("{Q}", Q).replace("{COMPANY}", COMPANY).replace("{TBS}", TBS)
+      .replace("{EDGAR}", EDGAR).replace("{QSITES}", QSITES).replace("{BTBS}", BTBS)
   ]);
 
   resultsEl.innerHTML = lastLinks.map(([name, url]) => `
