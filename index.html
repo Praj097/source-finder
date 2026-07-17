@@ -127,9 +127,12 @@
       <button class="small" id="addSrcBtn">Add</button>
     </div>
     <div class="hint">
-      Placeholders available in templates: <code>{Q}</code> (company+keywords, URL-encoded),
+      Placeholders available in templates: <code>{Q}</code> (boolean query, URL-encoded — company name
+      is quoted as an exact phrase if multi-word, comma-separated keywords are OR'd together in parens,
+      e.g. <code>"Ugar Sugar Works" ("funding round" OR AUM)</code>),
       <code>{COMPANY}</code> (company only, URL-encoded), <code>{TBS}</code> (Google date-range param,
-      blank if no dates set), <code>{EDGAR}</code> (full SEC EDGAR full-text search URL, dates included if set).
+      blank if no dates set), <code>{EDGAR}</code> (full SEC EDGAR full-text search URL, same boolean
+      query as {Q}, dates included if set).
       Everything here is stored in this browser's local storage — edits persist across sessions on this machine.
     </div>
   </div>
@@ -167,6 +170,18 @@ function toUS(d){
   if(!d) return "";
   const p = d.split("-");
   return p.length === 3 ? `${p[1]}/${p[2]}/${p[0]}` : "";
+}
+
+function quotePhrase(term){
+  return /\s/.test(term) ? `"${term}"` : term;
+}
+
+function buildBooleanQuery(company, keywordsRaw){
+  const companyTerm = quotePhrase(company);
+  const kwList = keywordsRaw.split(",").map(k => k.trim()).filter(Boolean).map(quotePhrase);
+  if(!kwList.length) return companyTerm;
+  const kwGroup = kwList.length > 1 ? `(${kwList.join(" OR ")})` : kwList[0];
+  return `${companyTerm} ${kwGroup}`;
 }
 
 let sources = loadSources();
@@ -237,11 +252,12 @@ function generate(){
     return;
   }
 
-  const Q = encodeURIComponent(company + (keywords ? " " + keywords : ""));
+  const queryText = buildBooleanQuery(company, keywords);
+  const Q = encodeURIComponent(queryText);
   const COMPANY = encodeURIComponent(company);
   const TBS = (sd || ed) ? `&tbs=cdr:1${sd ? `,cd_min:${toUS(sd)}` : ""}${ed ? `,cd_max:${toUS(ed)}` : ""}` : "";
   const EDGAR = "https://www.sec.gov/edgar/search/#/q=" +
-    encodeURIComponent(company + (keywords ? " " + keywords : "")) +
+    encodeURIComponent(queryText) +
     ((sd || ed) ? `&dateRange=custom${sd ? `&startdt=${sd}` : ""}${ed ? `&enddt=${ed}` : ""}` : "");
 
   lastLinks = sources.map(([name, tmpl]) => [
