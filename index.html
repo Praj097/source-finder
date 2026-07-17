@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Source Finder</title>
+<style>
+  :root{
+    --bg:#0d1210;
+    --panel:#141b18;
+    --line:#26332e;
+    --text:#d8e4de;
+    --dim:#7c8f86;
+    --accent:#5ec9a0;
+    --accent-dim:#2f4a3e;
+    --mono: 'IBM Plex Mono', 'SF Mono', Consolas, monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--mono);
+    font-size:14px;
+    line-height:1.5;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:32px 20px 80px;}
+  .brand{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:28px;border-bottom:1px solid var(--line);padding-bottom:16px;}
+  .brand h1{font-size:15px;letter-spacing:.14em;text-transform:uppercase;margin:0;color:var(--text);font-weight:600;}
+  .brand .tag{color:var(--dim);font-size:12px;}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:20px;margin-bottom:20px;}
+  .panel h2{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 14px;font-weight:600;}
+  label{display:block;font-size:11px;color:var(--dim);margin-bottom:4px;letter-spacing:.03em;}
+  input[type=text],input[type=date]{
+    width:100%;background:#0a0f0d;border:1px solid var(--line);color:var(--text);
+    padding:9px 10px;border-radius:3px;font-family:var(--mono);font-size:13px;
+  }
+  input:focus{outline:none;border-color:var(--accent);}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+  .field{margin-bottom:14px;}
+  button{
+    font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    background:var(--accent);color:#06110c;border:none;padding:10px 18px;border-radius:3px;
+    cursor:pointer;font-weight:600;
+  }
+  button:hover{background:#7fe0b8;}
+  button.ghost{background:transparent;color:var(--dim);border:1px solid var(--line);}
+  button.ghost:hover{color:var(--text);border-color:var(--dim);}
+  button.small{padding:5px 10px;font-size:11px;}
+  .actions{display:flex;gap:10px;margin-top:6px;}
+  .results{margin-top:8px;}
+  .result-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);}
+  .result-row:last-child{border-bottom:none;}
+  .result-row a{color:var(--text);text-decoration:none;font-size:13px;}
+  .result-row a:hover{color:var(--accent);}
+  .result-row .src-name{color:var(--accent);font-size:10px;text-transform:uppercase;letter-spacing:.08em;display:block;margin-bottom:2px;}
+  .empty{color:var(--dim);font-size:12px;padding:12px 0;}
+  .src-table{width:100%;border-collapse:collapse;}
+  .src-table td{padding:8px 4px;border-bottom:1px solid var(--line);font-size:12px;vertical-align:top;}
+  .src-table td.name{color:var(--accent);width:150px;}
+  .src-table td.tmpl{color:var(--dim);word-break:break-all;}
+  .src-table td.del{width:36px;text-align:right;}
+  .del-btn{background:none;border:none;color:var(--dim);cursor:pointer;font-size:14px;padding:0;}
+  .del-btn:hover{color:#e0665c;}
+  .add-source{display:grid;grid-template-columns:1fr 2fr auto;gap:10px;margin-top:12px;}
+  .history{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{background:var(--accent-dim);color:var(--accent);border-radius:3px;padding:5px 6px 5px 10px;font-size:11px;cursor:pointer;border:1px solid transparent;display:inline-flex;align-items:center;gap:6px;}
+  .chip:hover{border-color:var(--accent);}
+  .chip-del{background:none;border:none;color:var(--accent);opacity:.6;cursor:pointer;font-size:12px;padding:0;line-height:1;}
+  .chip-del:hover{opacity:1;color:#e0665c;}
+  .hint{color:var(--dim);font-size:11px;margin-top:10px;line-height:1.6;}
+  code{background:#0a0f0d;padding:1px 5px;border-radius:2px;color:var(--accent);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="brand">
+    <h1>Source Finder</h1>
+    <span class="tag">local // private markets sourcing</span>
+  </div>
+
+  <div class="panel">
+    <h2>Search</h2>
+    <div class="row">
+      <div class="field">
+        <label>Company name</label>
+        <input type="text" id="company" placeholder="e.g. Ugar Sugar Works">
+      </div>
+      <div class="field">
+        <label>Keywords (comma-separated)</label>
+        <input type="text" id="keywords" placeholder="e.g. AUM, funding round">
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>Start date (optional)</label>
+        <input type="date" id="startdate">
+      </div>
+      <div class="field">
+        <label>End date (optional)</label>
+        <input type="date" id="enddate">
+      </div>
+    </div>
+    <div class="actions">
+      <button id="genBtn">Generate links</button>
+      <button class="ghost" id="openAllBtn">Open all in new tabs</button>
+    </div>
+
+    <div class="results" id="results">
+      <div class="empty">Results will appear here.</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Recent searches</h2>
+    <div class="history" id="history"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Sources</h2>
+    <table class="src-table" id="srcTable"></table>
+    <div class="add-source">
+      <input type="text" id="newName" placeholder="Source name">
+      <input type="text" id="newTemplate" placeholder="URL template">
+      <button class="small" id="addSrcBtn">Add</button>
+    </div>
+    <div class="hint">
+      Placeholders available in templates: <code>{Q}</code> (company+keywords, URL-encoded),
+      <code>{COMPANY}</code> (company only, URL-encoded), <code>{TBS}</code> (Google date-range param,
+      blank if no dates set), <code>{EDGAR}</code> (full SEC EDGAR full-text search URL, dates included if set).
+      Everything here is stored in this browser's local storage — edits persist across sessions on this machine.
+    </div>
+  </div>
+
+</div>
+
+<script>
+const DEFAULT_SOURCES = [
+  ["Google Web", "https://www.google.com/search?q={Q}{TBS}"],
+  ["Google News", "https://www.google.com/search?q={Q}&tbm=nws{TBS}"],
+  ["SEC EDGAR Full-Text", "{EDGAR}"],
+  ["LinkedIn Company", "https://www.linkedin.com/search/results/companies/?keywords={COMPANY}"],
+  ["PR Newswire", "https://www.prnewswire.com/search/news/?keyword={Q}"],
+  ["Business Wire", "https://www.businesswire.com/portal/site/home/search/?searchType=all&searchTerm={COMPANY}"],
+  ["Bing Web", "https://www.bing.com/search?q={Q}"],
+  ["IR Page Guess", "https://www.google.com/search?q={COMPANY}+investor+relations+OR+%22press+release%22"]
+];
+
+function loadSources(){
+  try{
+    const raw = localStorage.getItem('sf_sources');
+    if(!raw) return DEFAULT_SOURCES.slice();
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) && parsed.length ? parsed : DEFAULT_SOURCES.slice();
+  }catch(e){ return DEFAULT_SOURCES.slice(); }
+}
+function saveSources(list){ localStorage.setItem('sf_sources', JSON.stringify(list)); }
+
+function loadHistory(){
+  try{ return JSON.parse(localStorage.getItem('sf_history') || '[]'); }catch(e){ return []; }
+}
+function saveHistory(list){ localStorage.setItem('sf_history', JSON.stringify(list.slice(0,15))); }
+
+function toUS(d){
+  if(!d) return "";
+  const p = d.split("-");
+  return p.length === 3 ? `${p[1]}/${p[2]}/${p[0]}` : "";
+}
+
+let sources = loadSources();
+let lastLinks = [];
+
+function renderSourceTable(){
+  const tbl = document.getElementById('srcTable');
+  tbl.innerHTML = sources.map((s, i) => `
+    <tr>
+      <td class="name">${escapeHtml(s[0])}</td>
+      <td class="tmpl">${escapeHtml(s[1])}</td>
+      <td class="del"><button class="del-btn" data-idx="${i}" title="Remove">✕</button></td>
+    </tr>
+  `).join('');
+  tbl.querySelectorAll('.del-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      sources.splice(Number(btn.dataset.idx), 1);
+      saveSources(sources);
+      renderSourceTable();
+    });
+  });
+}
+
+function escapeHtml(str){
+  return str.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderHistory(){
+  const el = document.getElementById('history');
+  const hist = loadHistory();
+  if(!hist.length){ el.innerHTML = '<div class="empty">No searches yet.</div>'; return; }
+  el.innerHTML = hist.map((h, i) => `
+    <span class="chip" data-idx="${i}">
+      ${escapeHtml(h.company)}
+      <button class="chip-del" data-idx="${i}" title="Remove">✕</button>
+    </span>
+  `).join('');
+  el.querySelectorAll('.chip-del').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const hist = loadHistory();
+      hist.splice(Number(btn.dataset.idx), 1);
+      saveHistory(hist);
+      renderHistory();
+    });
+  });
+  el.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const h = hist[Number(chip.dataset.idx)];
+      document.getElementById('company').value = h.company;
+      document.getElementById('keywords').value = h.keywords;
+      document.getElementById('startdate').value = h.startdate;
+      document.getElementById('enddate').value = h.enddate;
+      generate();
+    });
+  });
+}
+
+function generate(){
+  const company = document.getElementById('company').value.trim();
+  const keywords = document.getElementById('keywords').value.trim();
+  const sd = document.getElementById('startdate').value;
+  const ed = document.getElementById('enddate').value;
+  const resultsEl = document.getElementById('results');
+
+  if(!company){
+    resultsEl.innerHTML = '<div class="empty">Enter a company name first.</div>';
+    return;
+  }
+
+  const Q = encodeURIComponent(company + (keywords ? " " + keywords : ""));
+  const COMPANY = encodeURIComponent(company);
+  const TBS = (sd || ed) ? `&tbs=cdr:1${sd ? `,cd_min:${toUS(sd)}` : ""}${ed ? `,cd_max:${toUS(ed)}` : ""}` : "";
+  const EDGAR = "https://www.sec.gov/edgar/search/#/q=" +
+    encodeURIComponent(company + (keywords ? " " + keywords : "")) +
+    ((sd || ed) ? `&dateRange=custom${sd ? `&startdt=${sd}` : ""}${ed ? `&enddt=${ed}` : ""}` : "");
+
+  lastLinks = sources.map(([name, tmpl]) => [
+    name,
+    tmpl.replace("{Q}", Q).replace("{COMPANY}", COMPANY).replace("{TBS}", TBS).replace("{EDGAR}", EDGAR)
+  ]);
+
+  resultsEl.innerHTML = lastLinks.map(([name, url]) => `
+    <div class="result-row">
+      <a href="${url}" target="_blank" rel="noopener">
+        <span class="src-name">${escapeHtml(name)}</span>
+        ${escapeHtml(url)}
+      </a>
+    </div>
+  `).join('');
+
+  const hist = loadHistory();
+  hist.unshift({company, keywords, startdate: sd, enddate: ed});
+  const seen = new Set();
+  const dedup = hist.filter(h => {
+    const key = h.company.toLowerCase();
+    if(seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  saveHistory(dedup);
+  renderHistory();
+}
+
+['company', 'keywords', 'startdate', 'enddate'].forEach(id => {
+  document.getElementById(id).addEventListener('keydown', (e) => {
+    if(e.key === 'Enter') generate();
+  });
+});
+document.getElementById('genBtn').addEventListener('click', generate);
+document.getElementById('openAllBtn').addEventListener('click', () => {
+  if(!lastLinks.length){ generate(); }
+  lastLinks.forEach(([, url]) => window.open(url, '_blank'));
+});
+document.getElementById('addSrcBtn').addEventListener('click', () => {
+  const name = document.getElementById('newName').value.trim();
+  const tmpl = document.getElementById('newTemplate').value.trim();
+  if(!name || !tmpl) return;
+  sources.push([name, tmpl]);
+  saveSources(sources);
+  document.getElementById('newName').value = '';
+  document.getElementById('newTemplate').value = '';
+  renderSourceTable();
+});
+
+renderSourceTable();
+renderHistory();
+</script>
+</body>
+</html>
