@@ -1,0 +1,34 @@
+You can see the web page I have open. Build me a JavaScript bookmarklet (a single javascript: URL, plus the readable source) that adds inline change tracking and note generation to this page. Constraints: no browser extension, no external network calls, no libraries loaded from the internet, and no DevTools needed to run it. It must only read and add to the page I'm already on.
+
+STEP 1: Inspect this page's structure first.
+Look at how the data point rows are built (labels, input fields, dropdowns, tag/multi-select fields such as investors or advisors, repeating sections). Tell me the selectors you plan to use and any parts you're unsure about before writing code. Use stable selectors (labels, data attributes, structure), not auto-generated class names where possible.
+
+STEP 2: Behaviour.
+
+1. SNAPSHOT: On first click for a record, save every data point's label and current value as the "original". Key everything by a record ID taken from the URL or page heading, so multiple records never mix. Store state in localStorage under one namespaced key.
+
+2. INLINE STRIPS: Under each data point row, inject a compact strip containing:
+   - a status tag: Unchanged / Changed (old -> new) / Cleared / Added
+   - a text box for the SOURCE URL
+   - a text box for a NOTE/comment
+   Unchanged rows stay faint or collapsed. Changed rows are highlighted. Strips use one distinctive CSS class, must not sit inside the site's form inputs, and must never be submitted with the form.
+
+3. LIVE DIFF: Compare current values with the original as I edit, and update each strip's status. Handle text fields, dropdowns, and multi-value fields (show "+ added" and "- removed" items).
+
+4. TOOLBAR: A slim bar at the top of the page with these buttons:
+   - GENERATE NOTE: builds a plain-text note with one line per changed data point, in page order, in this format: [DATA POINT]: [old value] -> [new value] | Source: [URL] | [comment]. Show it in a text area and have a COPY button to put it on the clipboard. Before generating, warn me about any changed field that has no source URL, and about any URL that looks like a search-results link (google.com/search, bing.com/search, and so on).
+   - REFRESH: reload saved state from localStorage into the strips (use this after a page reload or navigation), re-read current field values, and recompute the diff with my typed URLs and notes restored.
+   - MARK AS SAVED: after I save on the site, make the current values the new baseline so only new changes show next time. Keep the last generated note available.
+   - HARD REFRESH: ask for confirmation, clear this record's saved state (offer a second option to clear all of this tool's data), and take a fresh snapshot.
+
+5. ROBUSTNESS:
+   - Use a MutationObserver to re-inject strips if the site re-renders rows, restoring my typed values from storage.
+   - Do not inject twice if I click the bookmarklet again (toggle or refresh instead).
+   - Auto-delete stored records older than 3 days.
+   - Wrap storage access in try/catch and fall back to sessionStorage, then in-memory, if localStorage is blocked.
+   - Store only field names, values, URLs, and notes.
+
+STEP 3: Output.
+Give me the full readable source, then the minified one-line javascript: version I can save as a bookmark, plus a short test checklist. If the bookmarklet is too long for a bookmark, tell me and suggest the smallest alternative that works without installing anything.
+
+Ask me before coding if any field type on this page is unclear.
